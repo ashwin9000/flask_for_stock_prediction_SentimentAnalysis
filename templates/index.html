@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Price Predictor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        h1 { color: #333; }
+        form {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            width: 180px;
+            text-transform: uppercase;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #007bff;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #222;
+        }
+    </style>
+</head>
+<body>
+    <h1>📈 Stock Price Predictor</h1>
+    <form id="predictForm">
+        <input type="text" id="ticker" name="ticker" placeholder="Enter Ticker (e.g. AAPL)" required>
+        <br>
+        <button type="submit">Predict</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById("predictForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const ticker = document.getElementById("ticker").value.trim();
+            document.getElementById("result").innerHTML = "Predicting...";
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ ticker })
+            });
+            const data = await response.json();
+            if (data.predicted_close) {
+                document.getElementById("result").innerHTML = 
+                    `<strong>${data.ticker}</strong>: Predicted close = <b>$${data.predicted_close}</b>`;
+            } else {
+                document.getElementById("result").innerHTML = "❌ Error: " + (data.error || "Try again");
+            }
+        });
+    </script>
+</body>
+</html>
